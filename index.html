@@ -17,7 +17,7 @@
   figcaption { padding:10px 14px 14px; font-size:.9rem; line-height:1.4; }
   figcaption a { color:#eee; text-decoration:none; }
   figcaption a:hover { color:#e0b36a; }
-  .title { font-weight:bold; display:block; }
+  .title { font-style:italic; display:block; }
   .meta { color:#aaa; }
   #lightbox { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none;
               align-items:center; justify-content:center; cursor:zoom-out; z-index:10; }
@@ -60,7 +60,7 @@ fetch("eulen.csv").then(r => r.text()).then(text => {
     const bild = bildLink || (isImg(link) ? link : "");
     if (!bild) return;
     const autor = [vor, nach].filter(Boolean).join(" ");
-    const meta = [autor, jahr && jahr !== "n.d." ? jahr : ""].filter(Boolean).join(", ");
+   const meta = [autor, jahr || "n.d."].filter(Boolean).join(", ");
     const quelle = link || bild;
     g.insertAdjacentHTML("beforeend", `
       <figure>
