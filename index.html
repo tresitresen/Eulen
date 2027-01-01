@@ -14,11 +14,18 @@
            box-shadow:0 4px 14px rgba(0,0,0,.4); transition:transform .2s; }
   figure:hover { transform:translateY(-4px); }
   figure img { width:100%; display:block; cursor:zoom-in; background:#2e2b25; min-height:80px; }
-  figcaption { padding:10px 14px 14px; font-size:.9rem; line-height:1.4; }
-  figcaption a { color:#eee; text-decoration:none; }
+  figcaption { padding:10px 14px 14px; font-size:.9rem; line-height:1.4; display:flex; gap:10px; align-items:flex-start; }
+  figcaption a { color:#eee; text-decoration:none; flex:1; }
   figcaption a:hover { color:#e0b36a; }
   .title { font-style:italic; display:block; }
   .meta { color:#aaa; }
+  .note-btn { flex:none; width:32px; height:32px; border-radius:50%; border:1px solid #e0b36a;
+              background:transparent; color:#e0b36a; font-size:1rem; cursor:pointer; padding:0;
+              -webkit-tap-highlight-color:transparent; }
+  .note-btn[aria-expanded="true"] { background:#e0b36a; color:#1b1a17; }
+  .note { display:none; margin:0 14px 14px; padding:10px 12px; background:#1f1d19; border-left:3px solid #e0b36a;
+          border-radius:4px; font-size:.9rem; line-height:1.5; color:#ddd; white-space:pre-line; }
+  .note.open { display:block; }
   #lightbox { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none;
               align-items:center; justify-content:center; cursor:zoom-out; z-index:10; }
   #lightbox img { max-width:92vw; max-height:92vh; }
@@ -56,20 +63,22 @@ fetch("eulen.csv").then(r => r.text()).then(text => {
   const g = document.getElementById("gallery");
   let n = 0;
   parseCSV(text).slice(1).forEach(r => {
-    const [link="", bildLink="", vor="", nach="", titel="", jahr=""] = r.map(x => (x || "").trim());
+    const [link="", bildLink="", vor="", nach="", titel="", jahr="", notiz=""] = r.map(x => (x || "").trim());
     const bild = bildLink || (isImg(link) ? link : "");
     if (!bild) return;
     const autor = [vor, nach].filter(Boolean).join(" ");
-   const meta = [autor, jahr || "n.d."].filter(Boolean).join(", ");
+    const meta = [autor, jahr || "n.d."].filter(Boolean).join(", ");
     const quelle = link || bild;
+    const btn = notiz ? `<button class="note-btn" type="button" aria-expanded="false" aria-label="Anmerkung anzeigen">✎</button>` : "";
     g.insertAdjacentHTML("beforeend", `
       <figure>
         <img src="${esc(bild)}" alt="${esc(titel || "Eule")}" loading="lazy" referrerpolicy="no-referrer"
              onerror="this.closest('figure').remove()">
-        ${(titel || meta) ? `<figcaption><a href="${esc(quelle)}" target="_blank" rel="noopener">
+        ${(titel || meta || notiz) ? `<figcaption><a href="${esc(quelle)}" target="_blank" rel="noopener">
           ${titel ? `<span class="title">${esc(titel)}</span>` : ""}
           ${meta ? `<span class="meta">${esc(meta)}</span>` : ""}
-        </a></figcaption>` : ""}
+        </a>${btn}</figcaption>` : ""}
+        ${notiz ? `<div class="note">${esc(notiz)}</div>` : ""}
       </figure>`);
     n++;
   });
@@ -78,6 +87,13 @@ fetch("eulen.csv").then(r => r.text()).then(text => {
 
 const lb = document.getElementById("lightbox");
 document.getElementById("gallery").addEventListener("click", e => {
+  const b = e.target.closest(".note-btn");
+  if (b) {
+    const note = b.closest("figure").querySelector(".note");
+    const open = note.classList.toggle("open");
+    b.setAttribute("aria-expanded", open);
+    return;
+  }
   if (e.target.tagName === "IMG") { lb.querySelector("img").src = e.target.src; lb.style.display = "flex"; }
 });
 lb.addEventListener("click", () => lb.style.display = "none");
