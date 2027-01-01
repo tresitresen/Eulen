@@ -69,7 +69,7 @@ fetch("eulen.csv").then(r => r.text()).then(text => {
     const autor = [vor, nach].filter(Boolean).join(" ");
     const meta = [autor, jahr || "n.d."].filter(Boolean).join(", ");
     const quelle = link || bild;
-    const btn = notiz ? `<button class="note-btn" type="button" aria-expanded="false" aria-label="Anmerkung anzeigen">✎</button>` : "";
+    const btn = notiz ? `<button class="note-btn" type="button" aria-expanded="false" aria-label="Anmerkung anzeigen">...</button>` : "";
     g.insertAdjacentHTML("beforeend", `
       <figure>
         <img src="${esc(bild)}" alt="${esc(titel || "Eule")}" loading="lazy" referrerpolicy="no-referrer"
